@@ -1,240 +1,493 @@
 # Feature Proposal 1: Context Coverage Status
 
 **Product:** Code0 (VS Code extension)  
-**Category:** Repository transparency and code understanding  
+**Category:** Context transparency and answer traceability  
 **Status:** Proposed, not implemented  
 **Priority:** High  
-**Evidence Level:** Observed during repository evaluation
+**Evidence level:** Observed during repository evaluation
 
 ## 1. Executive Summary
 
-Context Coverage Status helps developers understand what repository information Code0 used when generating an answer.
+Context Coverage Status helps developers understand what information Code0 used when generating an answer.
 
-The feature provides a transparent record of the context available to an investigation, including repository indexing status, inspected files, relevant source ranges, and previously supplied context.
+For each response, Code0 would display the repository indexing state, the files and source ranges actually supplied to the model, and any known limitations in the available context.
 
-During the Excalidraw evaluation, Code0 indicated that the repository was not indexed while continuing to inspect and analyse individual source files. Although this demonstrated that direct file analysis could still take place, it was not immediately clear how much repository information was available to the analysis.
+The purpose is to make the investigation process more transparent. Developers should be able to distinguish between information Code0 actually inspected and information it may have inferred.
 
-Context Coverage Status addresses this uncertainty by distinguishing repository indexing from the actual context used for an individual answer.
-
-The objective is not to guarantee that an answer is complete or correct. It is to help developers understand the scope and limitations of the information behind it.
+The feature does not claim that an answer is complete or correct. It explains the context behind the answer so developers can verify it independently.
 
 ## 2. Problem Statement
 
-When developers investigate an unfamiliar repository, they need to understand which files and source-code sections an AI assistant has considered.
+During the evaluation of Code0 using the Excalidraw repository, Code0 indicated that the repository was not indexed in some investigations while still inspecting individual source files and producing explanations.
 
-A generated answer may appear comprehensive even when it is based on a limited number of files or incomplete repository context.
+This created uncertainty about the scope of the available context.
 
-During the evaluation, Code0 reported that Excalidraw was not indexed but continued to inspect source files and answer questions about implementation behaviour.
+A developer reading an answer may not know:
 
-This created three questions:
+- Whether the repository was fully indexed.
+- Which files were actually inspected.
+- Whether the answer used complete files or selected ranges.
+- Whether earlier investigation context was reused.
+- Whether important files or dependencies were not examined.
+- Whether an answer represents a complete repository-level explanation or a limited investigation.
 
-1. Was the repository indexed or was the analysis based on direct file inspection?
-2. Which files and source-code sections were actually used to generate the answer?
-3. Were any important context sources unavailable or omitted?
+Without this information, developers must spend additional time determining what Code0 actually examined before deciding how much to rely on its explanation.
 
-Without clear visibility into these details, developers may struggle to judge the scope of an explanation or identify where additional investigation is necessary.
-
-**Problem Statement:** Developers need a reliable way to understand the repository context used by Code0 for each answer, including what was inspected, what was reused, and what could not be verified.
+The evaluation demonstrated a transparency problem, not proof that Code0 produced incorrect answers.
 
 ## 3. Proposed Solution
 
-Introduce a Context Coverage panel associated with each generated Code0 answer.
+Introduce a collapsible **Context Coverage** panel beneath each Code0 answer.
 
-The panel should distinguish between:
+The panel would display three categories of information:
 
-- Repository indexing status.
-- Files and source ranges consulted for the current answer.
-- Context supplied through earlier conversation turns.
-- User-provided files and attachments.
-- Context information that cannot be independently verified.
+1. **Repository indexing status:** The indexing state available to Code0.
+2. **Context used for this answer:** Files, source ranges, and other context actually supplied to the model.
+3. **Known limitations:** Relevant gaps or unavailable information that Code0 can reliably identify.
 
-The feature should make context visibility available without interrupting the existing investigation workflow.
+The panel should distinguish actual model context from information that was merely discovered, mentioned, or available elsewhere in the repository.
 
-### 3.1 Repository Context Status
+A permanent clarification should communicate:
 
-Display one of the following statuses:
-
-| Status | Meaning |
-|---|---|
-| Indexed | Repository indexing is available and its status has been confirmed. |
-| Partially Indexed | Only part of the repository is indexed or available. |
-| Not Indexed | Repository indexing is not currently available. |
-| Status Unavailable | The indexing state cannot be reliably determined. |
-
-The status must describe repository indexing only. It must not be presented as evidence that every relevant file has been inspected.
-
-### 3.2 Context Used for This Answer
-
-Show the sources actually supplied to the model for the current answer, where the underlying provider exposes sufficient information.
-
-Possible context categories include:
-
-- Repository search results.
-- Direct source-file content.
-- Previously supplied conversation context.
-- User-provided files or attachments.
-- Unavailable or unverifiable context sources.
-
-File names or search-result references alone must not be treated as proof that the corresponding file contents were supplied to the model.
-
-### 3.3 Inspected Files and Source Ranges
-
-For each confirmed source file, display:
-
-- Repository-relative file path.
-- Relevant line ranges, where available.
-- Whether the complete file or only selected portions were supplied.
-- Whether the source was newly consulted or reused from an earlier answer.
-- Source freshness information, where available.
-
-Developers should be able to open the corresponding source location directly from the panel.
-
-### 3.4 Known Context Limitations
-
-Where information is unavailable, display an explicit limitation.
-
-For example:
-
-"Some provider-side file access information is unavailable. The context shown may not represent every source considered during analysis."
-
-The feature must never imply complete coverage when the underlying system cannot establish it.
+> Context Coverage shows what information was available to generate this answer. It does not establish that the answer is complete or correct.
 
 ## 4. Target Users
 
-### Primary Users
+### Primary users
 
 - Developers exploring unfamiliar repositories.
-- Developers joining existing software projects.
-- Developers investigating complex application workflows.
-- Developers using AI assistance for debugging and code understanding.
+- Engineers investigating bugs across multiple files.
+- Developers working with large or complex codebases.
+- Contributors reviewing unfamiliar open-source projects.
 
-### Secondary Users
+### Secondary users
 
-- Technical leads reviewing AI-generated explanations.
-- Developers performing code reviews.
-- Engineering teams evaluating AI-assisted development tools.
+- Technical leads reviewing AI-assisted investigations.
+- Engineering teams evaluating AI coding tools.
+- Developers validating explanations before modifying code.
 
 ## 5. User Stories
 
-| ID | User Story | Expected Outcome |
-|---|---|---|
-| US-01 | As a developer, I want to see repository indexing status so that I understand the available repository context. | Clear indexing information. |
-| US-02 | As a developer, I want to see which files were used for an answer so that I can inspect the relevant implementation. | Visible source references. |
-| US-03 | As a developer, I want to see relevant line ranges so that I can navigate directly to supporting code. | Faster source navigation. |
-| US-04 | As a developer, I want to know when context is unavailable so that I do not assume the answer covers the entire repository. | Clear coverage limitations. |
-| US-05 | As a developer, I want to distinguish newly inspected files from reused context so that I understand how follow-up answers were generated. | Transparent context history. |
-| US-06 | As a developer, I want to know when a referenced source file has changed so that I can avoid treating outdated content as current. | Source freshness awareness. |
+**US-01: Understand repository indexing**
+
+As a developer, I want to see the repository indexing status so that I understand the extent of the repository information available to Code0.
+
+**US-02: Identify files used**
+
+As a developer, I want to see which files and source ranges contributed to an answer so that I can independently inspect the relevant implementation.
+
+**US-03: Understand context limitations**
+
+As a developer, I want to see known context gaps so that I do not mistake a limited investigation for a complete repository analysis.
+
+**US-04: Navigate to source**
+
+As a developer, I want to open a referenced file directly from the context panel so that I can verify the explanation without manually searching for the file.
+
+**US-05: Understand reused context**
+
+As a developer, I want to know when an answer uses information from an earlier investigation so that I can distinguish newly inspected information from previously available context.
 
 ## 6. Proposed User Workflow
 
-1. The developer opens a repository in VS Code.
-2. The developer asks Code0 a question about a function, feature, or workflow.
-3. Code0 generates its response using the available repository and conversation context.
-4. A Context Coverage indicator appears alongside the answer.
-5. The developer expands the indicator to inspect the context record.
-6. The panel displays the repository indexing status and available source information.
-7. The developer opens a referenced file or source range to verify the implementation.
-8. If context information is incomplete, the panel displays the relevant limitation.
+1. The developer asks Code0 a question about the repository.
+2. Code0 performs its investigation using the available indexing and source-access mechanisms.
+3. Code0 generates its answer.
+4. The Context Coverage panel appears beneath the answer.
+5. The developer expands the panel to inspect repository status and the context used.
+6. The developer selects a referenced file to open it in VS Code.
+7. The developer independently verifies the relevant implementation.
 
-The context panel should remain optional so that developers can continue using Code0 without additional interaction.
+The panel should remain secondary to the answer. It should not interrupt the developer's normal workflow.
 
 ## 7. Functional Requirements
 
-| ID | Requirement | Priority |
-|---|---|---|
-| FR-01 | Display the confirmed repository indexing status. | Must Have |
-| FR-02 | Associate a separate context record with each generated answer. | Must Have |
-| FR-03 | Display source files supplied to the model when this information is available. | Must Have |
-| FR-04 | Display source line ranges when reliable location information is available. | Must Have |
-| FR-05 | Distinguish repository indexing from the context used for an individual answer. | Must Have |
-| FR-06 | Identify unavailable or unverifiable context information. | Must Have |
-| FR-07 | Provide navigation from source references to the corresponding editor location. | Should Have |
-| FR-08 | Distinguish newly supplied context from context reused in follow-up answers. | Should Have |
-| FR-09 | Identify whether a referenced source has changed since the answer was generated. | Should Have |
-| FR-10 | Consolidate repeated source ranges in the displayed context panel. | Should Have |
+### FR-01: Display repository indexing status
+
+Code0 must display the indexing state when reliable status information is available.
+
+Supported states:
+
+- **Indexed:** The repository indexing process reports completion.
+- **Partially Indexed:** The indexing process reports that only part of the repository is indexed.
+- **Not Indexed:** No completed repository index is available.
+- **Status Unavailable:** Code0 cannot reliably determine the indexing state.
+
+The interface must not infer successful indexing merely because files were inspected directly.
+
+### FR-02: Display context used for the answer
+
+Code0 must identify the source material actually supplied to the model for the current answer.
+
+Where available, this includes:
+
+- File paths.
+- Source line ranges.
+- Repository search results supplied to the model.
+- Direct file content supplied to the model.
+- Relevant information reused from earlier turns.
+- User-provided attachments or code snippets.
+
+The interface must distinguish between information supplied to the model and information that was merely discovered or available.
+
+### FR-03: Provide source navigation
+
+Users must be able to select a referenced file and open it in VS Code.
+
+Where supported, navigation should position the editor at the relevant source range.
+
+If a file is unavailable, moved, or deleted, Code0 must communicate that condition rather than presenting a broken reference as valid.
+
+### FR-04: Identify known context gaps
+
+Code0 should display relevant limitations when it has reliable information about them.
+
+Examples include:
+
+- A referenced file could not be accessed.
+- Only part of a file was inspected.
+- Repository indexing was incomplete.
+- A dependency was mentioned but not examined.
+- The investigation did not include runtime execution.
+
+Code0 must not invent missing files or claim that a component was not examined unless the available investigation records support that statement.
+
+### FR-05: Distinguish current and reused context
+
+The panel must distinguish information inspected during the current investigation from information reused from earlier conversation turns.
+
+This distinction helps developers understand whether a follow-up answer involved new source inspection.
+
+### FR-06: Support partial file reads
+
+When only part of a file was supplied to the model, Code0 must show the available source range rather than implying that the entire file was inspected.
+
+### FR-07: Show unavailable tracking information
+
+If Code0 cannot reliably record the context used by the model, it must display an appropriate unavailable status.
+
+It must not silently present incomplete tracking information as a complete record.
+
+### FR-08: Keep the answer independently accessible
+
+Context Coverage must not prevent users from reading, copying, or navigating the main answer.
+
+The feature should remain optional and collapsible.
+
+### FR-09: Update context information for follow-up answers
+
+Each answer must have its own context record.
+
+When a follow-up answer reuses earlier context, the panel must identify that context as reused rather than presenting it as newly inspected material.
+
+### FR-10: Preserve source references
+
+Where technically feasible, source references should retain repository identity, file path, source range, and revision information.
+
+This helps Code0 identify when a previously referenced source has changed.
 
 ## 8. Context Classification and Display Rules
 
-The feature should distinguish between the following information sources:
+The feature should classify context into clear categories.
 
-| Context Source | Display Behaviour |
+| Context category | Meaning |
 |---|---|
-| Repository indexing | Show confirmed indexing status separately. |
-| Direct file content | Show the file and available source ranges. |
-| Search results | Identify them as search results, not complete file reads. |
-| Earlier conversation context | Mark as reused context. |
-| User-provided attachments | Identify them as user-provided sources. |
-| Unavailable provider information | Display an explicit limitation. |
+| Direct File Read | File content supplied to the model |
+| Partial File Read | Only selected ranges supplied |
+| Repository Search Result | Search output supplied to the model |
+| Earlier Conversation Context | Information reused from a previous turn |
+| User-Provided Context | Code, text, or files provided by the user |
+| Unavailable | Tracking information cannot be reliably established |
 
-The interface should avoid combining different context types into a single misleading coverage percentage.
+A file name appearing in a search result must not automatically be classified as a direct file read.
 
-A numerical coverage score should not be introduced unless Code0 can define and validate a meaningful denominator for repository coverage.
+Similarly, a file being present in the repository does not mean Code0 used its contents.
 
 ## 9. Context Recording Rules
 
-The context record must distinguish between:
+Context recording should capture the actual model-input boundary wherever the provider integration permits it.
 
-- Files retrieved by the analysis system.
-- File content actually supplied to the model.
-- Context reused from an earlier conversation turn.
-- User-provided files or attachments.
-- Context sources that cannot be independently verified.
+The system should record:
 
-Only confirmed model-input content should be counted as content read for an answer.
+- The current answer identifier.
+- Repository identity.
+- Source file path.
+- Source range, where available.
+- Context category.
+- Whether the context was newly inspected or reused.
+- Source revision information, where available.
 
-If the underlying provider does not expose sufficient telemetry, Code0 must disclose that limitation rather than claim complete coverage.
+The system should distinguish between:
+
+1. Files discovered during investigation.
+2. Files opened or inspected by the investigation process.
+3. Content actually supplied to the model.
+
+Only the third category should be represented as confirmed model context.
+
+If provider telemetry does not expose the complete context supplied to the model, Code0 must disclose that limitation.
 
 ## 10. Repeated and Partial Reads
 
-When the same file is consulted multiple times:
+Repeated reads of the same file should not create unnecessary duplicate entries in the main display.
 
-- Consolidate overlapping line ranges in the user interface.
-- Preserve the original read events in the underlying record.
-- Display separate ranges when only portions of a file were supplied.
-- Display "Full file" only when the complete file content was supplied.
+Code0 should:
 
-This prevents partial source inspection from being presented as a complete file review.
+- Consolidate repeated references to the same file.
+- Preserve distinct source ranges.
+- Show overlapping ranges without incorrectly implying that the entire file was inspected.
+- Allow users to expand a file entry to inspect individual read events when available.
+
+This provides a readable overview without losing useful investigation detail.
 
 ## 11. Follow-up Investigations
 
-Each generated answer must have its own context record.
+Each answer should have an independent context record.
 
-If a follow-up uses context from an earlier answer, identify it as reused context rather than presenting it as a new file read.
+For example:
 
-This allows developers to distinguish newly inspected material from previously available information.
+- Answer 1 may use `LocalData.ts`.
+- Answer 2 may reuse information from `LocalData.ts` and newly inspect `FileManager.ts`.
+- Answer 3 may inspect an additional file.
+
+The interface should distinguish these cases.
+
+This prevents the panel from giving users the impression that every follow-up answer performed a completely new repository investigation.
 
 ## 12. Source Freshness
 
-The context record should retain the source file identity and, where feasible, a content version or hash from the time of analysis.
+A source reference may become outdated when the repository changes.
 
-If the file subsequently changes or disappears, display an appropriate notice:
+Where feasible, Code0 should associate references with a repository revision or commit identifier.
 
-- Source unchanged.
-- Source modified since analysis.
-- Source unavailable.
-- Source freshness unverifiable.
+The interface should distinguish:
 
-Opening a modified file should not imply that its current contents are identical to those used to generate the original answer.
+- **Current:** The referenced source matches the recorded revision.
+- **Changed:** The source has changed since it was inspected.
+- **Unavailable:** The file can no longer be accessed.
+- **Unverified:** Code0 cannot establish whether the source is unchanged.
+
+Code0 should not silently present an outdated source range as if it were guaranteed to match the current file.
 
 ## 13. Non-Functional Requirements
 
-| ID | Requirement |
-|---|---|
-| NFR-01 | Context information should be accessible without significantly interrupting the answer-generation workflow. |
-| NFR-02 | The context panel should remain responsive when displaying multiple source files. |
-| NFR-03 | Source references should support keyboard navigation. |
-| NFR-04 | Information must not rely on colour alone to communicate status. |
-| NFR-05 | The system should avoid storing unnecessary source-code content in context metadata. |
-| NFR-06 | Context information should be associated with the correct answer and investigation. |
-| NFR-07 | The interface should clearly communicate unavailable or incomplete telemetry. |
+**NFR-01: Performance**
 
-## 14. Wireframe Concept
+Displaying Context Coverage should not introduce noticeable delays to the primary answer experience.
 
-The following is a conceptual layout, not an existing Code0 interface.
+**NFR-02: Accuracy**
+
+Context records must reflect the information actually supplied to the model, within the limits of available provider telemetry.
+
+**NFR-03: Transparency**
+
+Unknown or unavailable information must be explicitly identified.
+
+**NFR-04: Usability**
+
+The panel should be concise, readable, and easy to expand or collapse.
+
+**NFR-05: Accessibility**
+
+The interface must support keyboard navigation and screen readers.
+
+Information must not depend on colour alone.
+
+**NFR-06: Privacy**
+
+The feature should record only the metadata required to explain context usage.
+
+It should not unnecessarily duplicate or retain source-code contents.
+
+**NFR-07: Reliability**
+
+A failure in context tracking must not prevent Code0 from presenting its primary answer.
+
+## 14. Conceptual Interface Wireframe
 
 ```text
 --------------------------------------------------
 Code0 Answer
 --------------------------------------------------
 
-The save workflow is
+The save workflow begins in App.tsx and continues
+through LocalData.ts before image data is persisted.
+
+[Open Source] [Copy Answer]
+
+--------------------------------------------------
+Context Coverage                         [Expand]
+--------------------------------------------------
+
+Repository Index: Not Indexed
+
+Context Used for This Answer:
+
+  Direct File Reads
+    ✓ excalidraw-app/App.tsx
+      Lines 720-750
+
+    ✓ excalidraw-app/data/LocalData.ts
+      Lines 120-165
+
+    ✓ excalidraw-app/data/FileManager.ts
+      Lines 80-110
+
+  Earlier Conversation Context
+    ✓ Previous investigation details
+
+Known Limitations:
+  ! Runtime behaviour was not tested.
+
+Note:
+Context coverage does not establish answer
+completeness or correctness.
+
+--------------------------------------------------
+```
+
+This is a conceptual wireframe, not an existing Code0 interface.
+
+## 15. Acceptance Criteria
+
+**AC-01:** The panel displays one of the supported repository indexing states when reliable status information is available.
+
+**AC-02:** Files whose contents were supplied to the model are listed as direct file reads.
+
+**AC-03:** Search results and file names alone are not incorrectly represented as direct file reads.
+
+**AC-04:** Partial file reads display the relevant source ranges.
+
+**AC-05:** Users can navigate from a source reference to the corresponding file in VS Code.
+
+**AC-06:** Unavailable or changed source references are clearly identified.
+
+**AC-07:** Known investigation limitations are displayed only when supported by available records.
+
+**AC-08:** Context reused from earlier conversation turns is distinguishable from newly inspected context.
+
+**AC-09:** Repeated reads are consolidated without losing distinct source ranges.
+
+**AC-10:** Each follow-up answer has its own context record.
+
+**AC-11:** When context tracking is unavailable, Code0 communicates this instead of displaying misleading completeness information.
+
+**AC-12:** A failure in context tracking does not prevent the primary answer from being displayed.
+
+## 16. Success Metrics
+
+The feature should be evaluated through usability testing and controlled comparisons.
+
+| Metric | Proposed target |
+|---|---:|
+| Developers correctly identify files used in an answer | At least 90% |
+| Developers correctly understand indexing status | At least 85% |
+| Reduction in time spent locating relevant source files | At least 20% |
+| Developers who find context information useful | At least 80% |
+| Incorrect claims of complete context | No increase compared with baseline |
+
+These are proposed targets, not measured results.
+
+Evaluation should include developers working with unfamiliar repositories and multi-file investigations.
+
+## 17. Risks and Mitigations
+
+### Risk 1: Incomplete context tracking
+
+Provider integrations may not expose every file or source range supplied to the model.
+
+**Mitigation:** Clearly identify unavailable tracking information and avoid presenting incomplete records as exhaustive.
+
+### Risk 2: False confidence
+
+Users may interpret a detailed context panel as proof that an answer is correct.
+
+**Mitigation:** Display a persistent explanation that context coverage does not establish correctness.
+
+### Risk 3: Excessive interface complexity
+
+A long list of source references may distract developers.
+
+**Mitigation:** Keep the panel collapsed by default and consolidate repeated references.
+
+### Risk 4: Outdated source references
+
+Files may change after an investigation.
+
+**Mitigation:** Associate references with repository revisions where feasible and indicate when a source has changed.
+
+### Risk 5: Additional processing overhead
+
+Recording and displaying context information may increase processing time.
+
+**Mitigation:** Use lightweight metadata and measure overhead during prototype evaluation.
+
+## 18. Implementation Approach
+
+### Phase 1: Discovery
+
+- Identify the information available from Code0's existing provider integrations.
+- Determine whether actual model-input context can be recorded.
+- Identify which source references and line ranges can be captured reliably.
+- Document limitations in provider-level tracking.
+
+### Phase 2: Prototype
+
+- Develop a basic Context Coverage panel.
+- Display repository indexing status.
+- Display confirmed file references and source ranges.
+- Test the interface with multi-file investigations.
+
+### Phase 3: Development
+
+- Implement context-record generation.
+- Integrate source navigation.
+- Add partial-read and reused-context handling.
+- Add unavailable and outdated source states.
+- Implement accessibility and privacy requirements.
+
+### Phase 4: Evaluation
+
+- Test across repositories of different sizes.
+- Compare source-verification time with and without the panel.
+- Measure context identification accuracy.
+- Gather developer feedback.
+- Refine the interface based on findings.
+
+## 19. Dependencies
+
+The feature depends on:
+
+- Code0's repository indexing status information.
+- Provider integration and model-input tracking capabilities.
+- Source file and line-range metadata.
+- VS Code editor navigation APIs.
+- Repository revision information, where available.
+
+The accuracy of the feature depends on the completeness of these underlying capabilities.
+
+## 20. Revised Discovery Exit Condition
+
+Before full implementation, the product team must establish whether Code0 can reliably distinguish:
+
+1. Files discovered during an investigation.
+2. Files inspected by the investigation process.
+3. Content actually supplied to the model.
+
+A prototype should be tested against manually recorded investigation traces.
+
+If the provider integration cannot expose actual model-input context, the feature should launch with a narrower scope and explicitly label its limitations.
+
+Repository indexing status and confirmed source references may still provide value independently.
+
+## 21. Final Recommendation
+
+Context Coverage Status should be prioritised as a high-value transparency improvement.
+
+The Excalidraw evaluation demonstrated that developers can receive useful explanations while remaining uncertain about the scope of the repository context behind them.
+
+Making that context visible would help developers navigate source files, verify explanations, and understand investigation limitations.
+
+The feature should be developed with a strict distinction between information discovered, information inspected, and information actually supplied to the model.
+
+Its primary value is not to make Code0 appear more confident. It is to help developers make better-informed decisions about the explanations they receive.

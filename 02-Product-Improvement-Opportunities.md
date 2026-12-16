@@ -9,10 +9,10 @@ This assessment is based on a hands-on evaluation of the Code0 VS Code extension
 Three opportunities emerged as the strongest candidates for further product development:
 
 1. **Context Coverage Status:** Make the scope of repository information used in an investigation visible.
-2. **Evidence-Backed Findings:** Connect technical claims to source code and distinguish verified behaviour from interpretation.
+2. **Evidence-Backed Findings:** Connect technical claims to source code and distinguish directly supported behaviour from interpretation.
 3. **Cross-File Flow Map:** Help developers visually trace how a feature moves across functions and modules.
 
-These recommendations focus on improving transparency, developer confidence, and codebase navigation.
+These recommendations focus on improving transparency, evidence reliability, and codebase navigation.
 
 ---
 
@@ -34,7 +34,7 @@ Priorities indicate a proposed sequence for investigation and prototyping, not a
 | Next | Valuable improvements to explore after the initial recommendations. |
 | Later | Opportunities that should be considered once user demand is established. |
 
-### Prioritised Opportunity Matrix
+### 2.1 Prioritised Opportunity Matrix
 
 | ID | Opportunity | Evidence | Impact | Estimated Effort | Priority |
 |---|---|---|---|---|---|
@@ -46,6 +46,8 @@ Priorities indicate a proposed sequence for investigation and prototyping, not a
 | 6 | Setup and Provider Diagnostics | Observed | Medium | Low | Next |
 | 7 | Investigation History and Export | Inferred | Medium | Medium | Later |
 | 8 | Guided Investigation Templates | Hypothesis | Medium | Low | Later |
+| 9 | Test-to-Code Traceability | Inferred | High | Medium | Next |
+| 10 | Duplicate and Alternative Implementation Detection | Hypothesis | Medium | High | Later |
 
 **Estimation note:** Impact and effort are preliminary product assessments. Engineering complexity, dependencies, and implementation costs have not yet been evaluated.
 
@@ -104,7 +106,7 @@ The interface should explicitly communicate that indexing status describes avail
 
 During the evaluation, several Code0 explanations required manual verification against source files. It was also necessary to distinguish confirmed implementation behaviour from possible runtime risks.
 
-Without clear evidence references and confidence distinctions, developers may spend additional time validating findings or misunderstand the certainty of an AI-generated conclusion.
+Without clear evidence references and evidence classifications, developers may spend additional time validating findings or misunderstand the certainty of an AI-generated conclusion.
 
 **Target User**
 
@@ -122,11 +124,12 @@ Attach evidence to important technical findings through:
 - Relevant code snippets supporting each claim.
 - Three evidence classifications:
 
-  1. **Verified in Source:** Directly supported by the inspected implementation.
+  1. **Seen in Code:** Directly supported by the inspected implementation and passed source-reference and claim-support validation.
   2. **Interpretation:** A conclusion derived from multiple pieces of source-code evidence.
-  3. **Requires Runtime Validation:** A behaviour that cannot be confirmed through static source inspection alone.
+  3. **Needs Runtime Check:** A behaviour that cannot be confirmed through static source inspection alone.
 
 - A short explanation describing why each classification was assigned.
+- A clear indication when evidence cannot be verified.
 
 **Expected User Value**
 
@@ -139,13 +142,13 @@ Attach evidence to important technical findings through:
 
 - Average time taken to verify a generated finding.
 - Percentage of sampled claims with relevant and accurate source references.
-- Percentage of users who correctly distinguish verified behaviour from runtime assumptions.
+- Percentage of users who correctly distinguish directly supported behaviour from runtime assumptions.
 
 **Primary Risk**
 
 Incorrect source references or misleading evidence labels could create false confidence.
 
-Evidence links and classifications should therefore be tested for accuracy before release.
+Evidence links and classifications should therefore be independently tested for accuracy before release.
 
 ---
 
@@ -206,9 +209,16 @@ The flow map must communicate its coverage limitations and must not imply that e
 
 ### Opportunity 4: Verification Steps and Test Ideas
 
+**Category:** Investigation support  
+**Evidence Level:** Observed  
+**Priority:** Next  
+**Estimated Effort:** Medium
+
 **Problem**
 
 The evaluation involved repeated manual PowerShell searches to confirm function references, locate state updates, and verify Code0's explanations.
+
+Although this helped establish whether findings were supported by the repository, it required additional effort outside the Code0 interface.
 
 **Proposed Improvement**
 
@@ -223,19 +233,31 @@ Commands should be presented for user review before execution.
 
 **Expected Impact**
 
-Reduces the effort required to validate AI-generated findings and makes investigations more actionable.
+- Reduces the effort required to validate AI-generated findings.
+- Makes investigations more actionable.
+- Encourages independent verification.
+- Helps developers move from explanations to practical investigation.
 
-**Evidence:** Observed during manual verification.
+**Primary Risk**
 
-**Priority:** Next.
+Incorrect or overly broad verification commands could waste developer time.
+
+Suggested commands should be relevant to the repository and clearly explain their expected purpose.
 
 ---
 
 ### Opportunity 5: Failure-Path Analysis
 
+**Category:** Code reliability and debugging  
+**Evidence Level:** Inferred  
+**Priority:** Next  
+**Estimated Effort:** Medium
+
 **Problem**
 
 Investigating image saving and loading raised questions about rejected asynchronous operations, missing files, retry behaviour, and incomplete status updates.
+
+These investigations demonstrated the importance of understanding how software behaves when normal execution paths fail.
 
 **Proposed Improvement**
 
@@ -250,15 +272,25 @@ Introduce a dedicated investigation mode that examines:
 
 **Expected Impact**
 
-Helps developers investigate reliability issues and understand how software behaves outside normal execution paths.
+- Helps developers investigate reliability issues.
+- Improves understanding of error-handling workflows.
+- Makes potential failure paths easier to identify.
+- Supports more systematic debugging.
 
-**Evidence:** Inferred from the failure-path investigations.
+**Primary Risk**
 
-**Priority:** Next.
+Static analysis may identify possible failure paths without establishing their actual runtime impact.
+
+Code0 should distinguish potential issues from confirmed runtime failures.
 
 ---
 
 ### Opportunity 6: Setup and Provider Diagnostics
+
+**Category:** Developer onboarding and configuration  
+**Evidence Level:** Observed  
+**Priority:** Next  
+**Estimated Effort:** Low
 
 **Problem**
 
@@ -278,19 +310,31 @@ Provide a setup diagnostic panel that checks:
 
 **Expected Impact**
 
-Reduces initial setup friction and helps new users resolve configuration problems independently.
+- Reduces initial setup friction.
+- Helps new users resolve configuration problems independently.
+- Improves the onboarding experience.
+- Reduces avoidable setup-related interruptions.
 
-**Evidence:** Observed during environment setup.
+**Primary Risk**
 
-**Priority:** Next.
+Different providers may require different configuration and authentication workflows.
+
+Diagnostics should clearly communicate provider-specific requirements.
 
 ---
 
 ### Opportunity 7: Investigation History and Export
 
+**Category:** Investigation continuity and productivity  
+**Evidence Level:** Inferred  
+**Priority:** Later  
+**Estimated Effort:** Medium
+
 **Problem**
 
 The evaluation involved several connected investigations. Their findings eventually had to be consolidated into a separate experience report.
+
+Without a structured investigation history, developers may need to repeat earlier questions or manually organise useful findings.
 
 **Proposed Improvement**
 
@@ -306,15 +350,25 @@ Allow users to export completed investigations in Markdown format.
 
 **Expected Impact**
 
-Improves continuity across investigations, reduces repeated work, and makes technical findings easier to share.
+- Improves continuity across investigations.
+- Reduces repeated work.
+- Makes technical findings easier to organise and share.
+- Supports documentation of complex investigations.
 
-**Evidence:** Inferred from the multi-stage evaluation workflow.
+**Primary Risk**
 
-**Priority:** Later.
+Investigation history may contain sensitive source-code information.
+
+Storage, access controls, and export behaviour should follow existing privacy and security requirements.
 
 ---
 
 ### Opportunity 8: Guided Investigation Templates
+
+**Category:** Developer experience and onboarding  
+**Evidence Level:** Hypothesis  
+**Priority:** Later  
+**Estimated Effort:** Low
 
 **Problem**
 
@@ -335,11 +389,94 @@ Introduce reusable investigation templates for common developer tasks:
 
 **Expected Impact**
 
-Reduces the learning curve and encourages more structured investigations.
+- Reduces the learning curve.
+- Encourages more structured investigations.
+- Helps new users formulate useful questions.
+- Improves consistency across investigation tasks.
 
-**Evidence:** Hypothesis requiring user validation.
+**Primary Risk**
 
-**Priority:** Later.
+Templates may restrict exploration if they are too rigid.
+
+Users should be able to customise prompts and investigate beyond predefined workflows.
+
+---
+
+### Opportunity 9: Test-to-Code Traceability
+
+**Category:** Code understanding and testing  
+**Evidence Level:** Inferred  
+**Priority:** Next  
+**Estimated Effort:** Medium
+
+**Problem**
+
+When developers investigate an unfamiliar function, understanding its implementation is only one part of the task. They also need to identify which tests cover that function and what behaviours those tests validate.
+
+Finding relevant tests manually can require searching across multiple test directories and understanding naming conventions.
+
+**Proposed Improvement**
+
+Code0 could connect important functions and behaviours to their related test files.
+
+For a selected function, it could identify:
+
+- Tests that directly exercise the function.
+- Related integration tests.
+- Important test cases and assertions.
+- Behaviours that appear to lack direct test coverage.
+
+**Expected Impact**
+
+- Reduces time spent locating relevant tests.
+- Helps developers understand expected behaviour.
+- Supports safer code investigation and debugging.
+- Makes it easier to identify areas requiring additional testing.
+
+**Primary Risk**
+
+Finding a related test does not prove that every execution path is covered or that the test is sufficient.
+
+Code0 should communicate that identified tests are related evidence, not proof of complete test coverage.
+
+---
+
+### Opportunity 10: Duplicate and Alternative Implementation Detection
+
+**Category:** Repository understanding and code navigation  
+**Evidence Level:** Hypothesis  
+**Priority:** Later  
+**Estimated Effort:** High
+
+**Problem**
+
+Large repositories may contain similar functions, repeated logic or alternative implementations across different modules.
+
+Developers unfamiliar with the architecture may struggle to determine whether two implementations serve different purposes or represent duplicated functionality.
+
+**Proposed Improvement**
+
+Code0 could identify potentially similar implementations and explain their differences.
+
+For relevant functions, it could show:
+
+- Similar function names and responsibilities.
+- Differences in parameters and return values.
+- Different callers and usage contexts.
+- Whether implementations belong to separate application workflows.
+
+**Expected Impact**
+
+- Helps developers understand repeated logic.
+- Supports codebase exploration.
+- May reveal opportunities for refactoring.
+- Reduces confusion when multiple implementations appear similar.
+
+**Primary Risk**
+
+Similarity does not automatically indicate duplication.
+
+The feature should present candidates for developer review rather than recommend merging implementations without sufficient context.
 
 ---
 
@@ -353,9 +490,13 @@ Based on the initial evaluation, the following sequence is recommended:
 | Stage 2 | Reliability and verification | Evidence-Backed Findings |
 | Stage 3 | Code navigation | Cross-File Flow Map |
 | Stage 4 | Investigation support | Verification Steps and Failure-Path Analysis |
-| Stage 5 | User experience improvements | Setup Diagnostics, History, and Templates |
+| Stage 5 | Testing and quality understanding | Test-to-Code Traceability |
+| Stage 6 | User experience improvements | Setup Diagnostics, History, and Templates |
+| Stage 7 | Advanced repository understanding | Duplicate and Alternative Implementation Detection |
 
 This sequence is intended to validate the core value of transparency and navigability before investing in a broader set of investigation features.
+
+It represents a proposed prioritisation, not a confirmed engineering roadmap.
 
 ---
 
@@ -365,15 +506,23 @@ The findings are based on one evaluator, one repository, and a limited set of in
 
 Before committing to implementation, the following validation activities are recommended.
 
-**1. Existing Capability Assessment**
+### 6.1 Existing Capability Assessment
 
 Review the current Code0 version to determine whether any proposed functionality already exists fully or partially.
 
-**2. Developer Interviews**
+### 6.2 Developer Interviews
 
-Interview developers who regularly work with unfamiliar or large codebases. Investigate how they verify AI-generated explanations, trace dependencies, and understand repository coverage.
+Interview developers who regularly work with unfamiliar or large codebases.
 
-**3. Prototype Testing**
+Investigate how they:
+
+- Verify AI-generated explanations.
+- Trace dependencies.
+- Understand repository coverage.
+- Locate relevant tests.
+- Investigate failure paths.
+
+### 6.3 Prototype Testing
 
 Develop lightweight prototypes for the three recommended opportunities:
 
@@ -381,21 +530,23 @@ Develop lightweight prototypes for the three recommended opportunities:
 - Evidence-Backed Findings.
 - Cross-File Flow Map.
 
-**4. Comparative Usability Testing**
+### 6.4 Comparative Usability Testing
 
 Ask developers to complete equivalent investigation tasks with and without the proposed features.
 
 Measure:
+
 - Task completion time.
 - Accuracy of identified functions and dependencies.
 - Number of missed findings.
 - User confidence in the final explanation.
+- Time required to verify important claims.
 
-**5. Engineering Feasibility Review**
+### 6.5 Engineering Feasibility Review
 
-Discuss implementation complexity, technical dependencies, and potential limitations with the engineering team.
+Discuss implementation complexity, technical dependencies, provider limitations, and potential performance costs with the engineering team.
 
-**6. Prioritisation Review**
+### 6.6 Prioritisation Review
 
 Update the opportunity matrix based on user demand, prototype results, and engineering feasibility.
 
@@ -413,73 +564,8 @@ The three recommended opportunities address these needs from complementary persp
 - **Evidence-Backed Findings** improves verifiability.
 - **Cross-File Flow Map** improves code navigation.
 
-Together, they form a focused direction for making Code0 a more transparent, reliable, and practical codebase investigation tool.
+The additional opportunities address investigation efficiency, testing, debugging, onboarding, and repository understanding.
 
-The next step is to develop detailed feature proposals for these three opportunities and validate their value through prototype testing.
-## 9. Test-to-Code Traceability
+Together, these recommendations form a focused direction for making Code0 a more transparent, reliable, and practical codebase investigation tool.
 
-**Category:** Code understanding and testing  
-**Evidence Level:** Inferred  
-**Priority:** Next  
-**Potential Effort:** Medium
-
-### Problem
-
-When developers investigate an unfamiliar function, understanding its implementation is only one part of the task. They also need to identify which tests cover that function and what behaviours those tests validate.
-
-Finding relevant tests manually can require searching across multiple test directories and understanding naming conventions.
-
-### Proposed Improvement
-
-Code0 could connect important functions and behaviours to their related test files.
-
-For a selected function, it could identify:
-
-- Tests that directly exercise the function.
-- Related integration tests.
-- Important test cases and assertions.
-- Behaviours that appear to lack direct test coverage.
-
-### Expected Impact
-
-- Reduces time spent locating relevant tests.
-- Helps developers understand expected behaviour.
-- Supports safer code investigation and debugging.
-- Makes it easier to identify areas requiring additional testing.
-
-**Limitation:** Finding a related test does not prove that every execution path is covered or that the test is sufficient.
-
----
-
-## 10. Duplicate and Alternative Implementation Detection
-
-**Category:** Repository understanding and code navigation  
-**Evidence Level:** Hypothesis  
-**Priority:** Later  
-**Potential Effort:** High
-
-### Problem
-
-Large repositories may contain similar functions, repeated logic or alternative implementations across different modules.
-
-Developers unfamiliar with the architecture may struggle to determine whether two implementations serve different purposes or represent duplicated functionality.
-
-### Proposed Improvement
-
-Code0 could identify potentially similar implementations and explain their differences.
-
-For relevant functions, it could show:
-
-- Similar function names and responsibilities.
-- Differences in parameters and return values.
-- Different callers and usage contexts.
-- Whether implementations belong to separate application workflows.
-
-### Expected Impact
-
-- Helps developers understand repeated logic.
-- Supports codebase exploration.
-- May reveal opportunities for refactoring.
-- Reduces confusion when multiple implementations appear similar.
-
-**Limitation:** Similarity does not automatically indicate duplication. The feature should present candidates for developer review rather than recommend merging implementations without sufficient context.
+The next step is to validate the highest-priority opportunities through developer research, technical feasibility assessment, and prototype testing.
